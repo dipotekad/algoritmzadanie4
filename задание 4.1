@@ -1,0 +1,64 @@
+﻿using System;
+
+class Node
+{
+    public int Value;
+    public Node Left;
+    public Node Right;
+
+    public Node(int value)
+    {
+        Value = value;
+    }
+}
+
+class Program
+{
+    static Node Insert(Node root, int value)
+    {
+        if (root == null) return new Node(value);
+
+        if (value < root.Value)
+            root.Left = Insert(root.Left, value);
+        else if (value > root.Value)
+            root.Right = Insert(root.Right, value);
+
+        return root;
+    }
+
+    // Возвращает высоту поддерева или -1, если оно несбалансировано
+    static int Check(Node node)
+    {
+        if (node == null) return 0; // высота пустого дерева
+
+        int leftH = Check(node.Left);
+        if (leftH == -1) return -1;      // слева уже сломано — не проверяем дальше
+
+        int rightH = Check(node.Right);
+        if (rightH == -1) return -1;
+
+        if (Math.Abs(leftH - rightH) > 1) return -1; // дисбаланс в этой вершине
+
+        return Math.Max(leftH, rightH) + 1;
+    }
+
+    static void Main()
+    {
+        Node root = null;
+
+        string line;
+        while ((line = Console.ReadLine()) != null)
+        {
+            string[] parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            foreach (string p in parts)
+            {
+                int x = int.Parse(p);
+                if (x == 0) goto done;
+                root = Insert(root, x);
+            }
+        }
+    done:;
+
+        Console.WriteLine(Check(root) == -1 ? "NO" : "YES");
+    }
+}
